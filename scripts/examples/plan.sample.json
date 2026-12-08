@@ -1,0 +1,21 @@
+{
+  "title": "Field scheduling for solar installers",
+  "problem": {"user": "Dispatch desk at a rooftop solar installer", "problem": "About six schedule changes a day, each costing 20 to 30 minutes of calls"},
+  "scope": {"in": ["Job creation from a signed quote", "Crew assignment with a time window", "Status updates from the crew phone"], "out": ["Payments and invoicing", "Native mobile apps", "Languages other than English"]},
+  "architecture": "Scheduler service, assignment queue, mobile web client, API gateway. Assignment message carries job id, crew id and window.",
+  "data_model": ["Job: job_id, owned by scheduler", "Crew: crew_id, owned by roster service", "Assignment: assignment_id, owned by scheduler"],
+  "phases": [
+    {"name": "One job end to end", "duration": "3 weeks (basis: 2 engineers, 10 story points sized in planning)",
+     "exit_criteria": ["One job is created, assigned and closed through the real API on the test database", "Assignment reaches the client within 5 seconds in 20 of 20 runs"]},
+    {"name": "Scheduling rules", "duration": "5 weeks (basis: 3 engineers, 22 story points sized in planning)",
+     "exit_criteria": ["50 test jobs schedule for five working days with no crew double-booked"]},
+    {"name": "Pilot with one installer", "duration": "2 weeks (basis: reference project, last pilot took 2 weeks)",
+     "exit_criteria": ["One dispatch desk runs a full working week with no spreadsheet fallback"]}
+  ],
+  "risks": [
+    {"risk": "Map API changes response format", "mitigation": "One adapter plus nightly contract test", "owner": "Engineering lead"},
+    {"risk": "Crews lose signal and updates are lost", "mitigation": "Local queue replayed in order, tested in airplane mode", "owner": "Mobile lead"},
+    {"risk": "Dispatchers keep the spreadsheet", "mitigation": "Pilot site runs only the new tool for one week", "owner": "Operations manager"}
+  ],
+  "open_questions": ["Per-seat or per-site pricing? Blocks billing after phase 3. Owner: commercial lead."]
+}
